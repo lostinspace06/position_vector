@@ -1,3 +1,81 @@
+> **Extension Notice:** This repository extends the original LA3D system ([Asres et al., IEEE TIFS 2025](https://ieeexplore.ieee.org/document/11231379)) with a **Temporal Consistency Buffer** that eliminates biometric leakage caused by detector flicker. Original LA3D code by Mulugeta W. Asres. Extension by [lostinspace06](https://github.com/lostinspace06) — BTech Final Year Project.
+
+---
+
+# LA3D + Temporal Consistency Buffer Extension
+
+## What We Added
+
+The original LA3D system processes video frames independently with no memory between frames. When YOLOv8 misses a person detection for 1-2 frames (due to motion blur, lighting changes, or model uncertainty), the original code returns a **raw unblurred frame** — exposing faces and bodies.
+
+We measured this vulnerability across 8,481 test frames and found **63 exposed frames (0.74% flicker rate)**. We built a lightweight Temporal Consistency Buffer to fix it.
+
+### Results
+
+| Method | Exposed Frames | Flicker Rate | Overhead |
+|---|---|---|---|
+| Original LA3D | 63 | 0.74% | 0ms |
+| DeepSORT | 15 | 0.18% | +21.3ms (+60%) |
+| **Our Buffer** | **18** | **0.21%** | **+0.4ms (+1.1%)** |
+
+**71.4% flicker reduction at 53× less overhead than DeepSORT.**
+
+### How It Works
+
+1. **IoU Matching** — tracks each person across frames
+2. **Velocity Vectors** — measures movement speed and direction
+3. **Mask Propagation** — shifts stored segmentation mask by velocity when YOLO misses
+4. **Confidence Decay** — reduces blur strength as prediction uncertainty grows
+5. **Max Shift Cap** — skips unreliable predictions on fast motion
+6. **Sparse Optical Flow** — Lucas-Kanade fallback for fast motion cases
+
+### New Files
+
+```
+src/temporal_buffer.py       — The buffer (IoU + velocity + mask propagation)
+src/measure_flicker.py       — Proves the problem exists
+src/verify_buffer.py         — Before/after comparison
+src/compare_baselines.py     — Ablation study
+src/compare_trackers.py      — DeepSORT comparison
+src/compare_vad_scores.py    — VAD preservation proof
+src/measure_face_leakage.py  — Face detection metric
+src/generate_results.py      — All visual outputs
+app.py                       — Flask web demo (video upload + live webcam)
+```
+
+### Documentation
+
+- `PAPER_DRAFT.md` — Complete paper draft with all results for publication
+- `EXTENSION_README.md` — Full technical explanation of the extension
+- `UNDERSTANDING.md` — Complete codebase guide
+
+### Run the Extension
+
+```bash
+conda activate la3d
+cd src
+
+# Prove the problem exists
+python measure_flicker.py
+
+# Verify our fix works
+python verify_buffer.py
+
+# Run ablation study
+python compare_baselines.py
+
+# Compare against DeepSORT
+python compare_trackers.py
+
+# Launch web demo
+cd ..
+python app.py
+# Open http://localhost:5000
+```
+
+---
+
+
 <div>
     <a href="https://github.com/muleina/LA3D/actions/workflows/python-package.yml"><img src="https://github.com/muleina/LA3D/actions/workflows/python-package.yml/badge.svg" alt="LA3D CI Python"></a>
     <a href="https://github.com/muleina/LA3D/actions/workflows/python-package-conda.yml"><img src="https://github.com/muleina/LA3D/actions/workflows/python-package-conda.yml/badge.svg" alt="LA3D CI Anaconda"></a>
