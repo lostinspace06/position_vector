@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA3D — Live Camera</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink:   #0a0a0f;
+            --paper: #f5f4f0;
+            --dim:   #9b9890;
+            --red:   #e63946;
+            --green: #22c55e;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--ink);
+            color: var(--paper);
+            height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            overflow: hidden;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            padding: 18px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex-shrink: 0;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span { color: var(--red); }
+
+        .live-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--dim);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 5px 12px;
+            border-radius: 100px;
+            transition: all 0.3s;
+        }
+
+        .live-pill.active {
+            color: var(--green);
+            border-color: rgba(34,197,94,0.3);
+            background: rgba(34,197,94,0.06);
+        }
+
+        .live-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--dim);
+            transition: all 0.3s;
+        }
+
+        .live-pill.active .live-dot {
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            animation: blink 1.2s infinite;
+        }
+
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back {
+            color: var(--dim);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back:hover { color: var(--paper); }
+
+        /* ── MAIN LAYOUT ── */
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            overflow: hidden;
+        }
+
+        /* ── FEED ── */
+        .feed-area {
+            position: relative;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .feed-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .placeholder-ring {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            position: relative;
+        }
+
+        .placeholder-ring::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255,255,255,0.05);
+        }
+
+        .placeholder-text {
+            font-size: 14px;
+            color: var(--dim);
+            font-weight: 500;
+        }
+
+        .feed-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        /* Overlay corners */
+        .corner {
+            position: absolute;
+            width: 20px; height: 20px;
+            display: none;
+        }
+
+        .corner.tl { top: 20px; left: 20px; border-top: 2px solid rgba(255,255,255,0.3); border-left: 2px solid rgba(255,255,255,0.3); }
+        .corner.tr { top: 20px; right: 20px; border-top: 2px solid rgba(255,255,255,0.3); border-right: 2px solid rgba(255,255,255,0.3); }
+        .corner.bl { bottom: 20px; left: 20px; border-bottom: 2px solid rgba(255,255,255,0.3); border-left: 2px solid rgba(255,255,255,0.3); }
+        .corner.br { bottom: 20px; right: 20px; border-bottom: 2px solid rgba(255,255,255,0.3); border-right: 2px solid rgba(255,255,255,0.3); }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            border-left: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* Score block */
+        .score-block {
+            padding: 32px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .score-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 16px;
+        }
+
+        .score-big {
+            font-family: 'Syne', sans-serif;
+            font-size: 64px;
+            font-weight: 800;
+            letter-spacing: -4px;
+            line-height: 1;
+            color: var(--green);
+            margin-bottom: 16px;
+            transition: color 0.4s;
+        }
+
+        .score-big.danger { color: var(--red); }
+
+        .score-bar {
+            height: 3px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            background: var(--green);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4,0,0.2,1), background 0.4s;
+        }
+
+        .score-bar-fill.danger { background: var(--red); }
+
+        .threshold-note {
+            font-size: 11px;
+            color: var(--dim);
+        }
+
+        /* Status block */
+        .status-block {
+            padding: 24px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex: 1;
+        }
+
+        .status-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 16px;
+        }
+
+        .status-alert {
+            padding: 14px 16px;
+            border-radius: 2px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .status-alert.ok {
+            background: rgba(34,197,94,0.06);
+            border: 1px solid rgba(34,197,94,0.15);
+            color: #86efac;
+        }
+
+        .status-alert.bad {
+            background: rgba(230,57,70,0.08);
+            border: 1px solid rgba(230,57,70,0.25);
+            color: #fca5a5;
+            animation: alertpulse 1s infinite;
+        }
+
+        @keyframes alertpulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+        .info-rows {}
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 12px;
+        }
+
+        .info-row:last-child { border-bottom: none; }
+        .info-key { color: var(--dim); }
+        .info-val { font-weight: 600; }
+        .info-val.on { color: var(--green); }
+
+        /* Controls */
+        .controls-block {
+            padding: 20px 28px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 2px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-start {
+            background: var(--paper);
+            color: var(--ink);
+        }
+
+        .btn-start:hover { background: white; }
+
+        .btn-stop {
+            background: rgba(230,57,70,0.1);
+            border: 1px solid rgba(230,57,70,0.2);
+            color: #fca5a5;
+        }
+
+        .btn-stop:hover { background: rgba(230,57,70,0.15); }
+        .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="logo">LA<span>3</span>D</div>
+        <div class="live-pill" id="livePill">
+            <div class="live-dot"></div>
+            Live Camera
+        </div>
+    </div>
+    <div class="topbar-right">
+        <a href="/" class="back">← Upload Video</a>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- Feed -->
+    <div class="feed-area">
+        <div class="feed-placeholder" id="placeholder">
+            <div class="placeholder-ring">📷</div>
+            <div class="placeholder-text">Start camera to begin live anonymization</div>
+        </div>
+        <img id="feedImg" class="feed-img" alt="Live feed">
+        <div class="corner tl" id="c1"></div>
+        <div class="corner tr" id="c2"></div>
+        <div class="corner bl" id="c3"></div>
+        <div class="corner br" id="c4"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+        <div class="score-block">
+            <div class="score-label">Anomaly Score</div>
+            <div class="score-big" id="scoreBig">0.000</div>
+            <div class="score-bar">
+                <div class="score-bar-fill" id="scoreFill"></div>
+            </div>
+            <div class="threshold-note">Alert threshold: 0.500</div>
+        </div>
+
+        <div class="status-block">
+            <div class="status-label">Status</div>
+            <div class="status-alert ok" id="statusAlert">✓ Scene Normal</div>
+
+            <div class="info-rows">
+                <div class="info-row">
+                    <span class="info-key">Anonymization</span>
+                    <span class="info-val">Adaptive Blur</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Temporal Buffer</span>
+                    <span class="info-val on">Active</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">VAD Model</span>
+                    <span class="info-val">MGFN</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Resolution</span>
+                    <span class="info-val">320 × 240</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-key">Score updates</span>
+                    <span class="info-val">Every ~16 frames</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-block">
+            <button class="btn btn-start" id="startBtn" onclick="startCam()">▶ Start</button>
+            <button class="btn btn-stop"  id="stopBtn"  onclick="stopCam()" disabled>■ Stop</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let scoreInterval = null;
+
+    function showCorners(show) {
+        ["c1","c2","c3","c4"].forEach(id => {
+            document.getElementById(id).style.display = show ? "block" : "none";
+        });
+    }
+
+    function startCam() {
+        fetch("/webcam/start").then(r => r.json()).then(() => {
+            document.getElementById("placeholder").style.display = "none";
+            const img = document.getElementById("feedImg");
+            img.src = "/webcam/stream";
+            img.style.display = "block";
+            showCorners(true);
+
+            document.getElementById("livePill").classList.add("active");
+            document.getElementById("startBtn").disabled = true;
+            document.getElementById("stopBtn").disabled  = false;
+
+            scoreInterval = setInterval(pollScore, 2000);
+        });
+    }
+
+    function stopCam() {
+        fetch("/webcam/stop").then(r => r.json()).then(() => {
+            const img = document.getElementById("feedImg");
+            img.style.display = "none";
+            img.src = "";
+            document.getElementById("placeholder").style.display = "flex";
+            showCorners(false);
+
+            document.getElementById("livePill").classList.remove("active");
+            document.getElementById("startBtn").disabled = false;
+            document.getElementById("stopBtn").disabled  = true;
+
+            clearInterval(scoreInterval);
+            setScore(0.0, false);
+        });
+    }
+
+    function pollScore() {
+        fetch("/webcam/score").then(r => r.json()).then(d => {
+            setScore(d.score, d.alert);
+            if (!d.running) stopCam();
+        }).catch(() => {});
+    }
+
+    function setScore(score, alert) {
+        const big  = document.getElementById("scoreBig");
+        const fill = document.getElementById("scoreFill");
+        const box  = document.getElementById("statusAlert");
+
+        big.textContent = score.toFixed(3);
+        big.className   = "score-big" + (alert ? " danger" : "");
+        fill.style.width = (Math.min(score,1)*100).toFixed(1) + "%";
+        fill.className   = "score-bar-fill" + (alert ? " danger" : "");
+
+        if (alert) {
+            box.className   = "status-alert bad";
+            box.textContent = "⚠ Anomaly Detected";
+        } else {
+            box.className   = "status-alert ok";
+            box.textContent = "✓ Scene Normal";
+        }
+    }
+</script>
+
+</body>
+</html>

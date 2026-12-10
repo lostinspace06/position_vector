@@ -9,3 +9,14 @@
 *.pkl
 *.pyc
 *.pt
+
+# Web app runtime folders
+web_uploads/
+web_results/
+
+# Large result videos (too big for git)
+results/temporal_buffer/*.mp4
+results/temporal_buffer/comparison_demo.mp4
+
+# Agent working directory
+.agents/

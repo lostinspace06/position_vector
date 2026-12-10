@@ -1,0 +1,107 @@
+[
+  {
+    "video": "Burglary033_x264.mp4",
+    "total_frames": 1260,
+    "original": {
+      "face_detected_frames": 0,
+      "face_detection_rate": 0.0,
+      "total_face_count": 0
+    },
+    "without_buffer": {
+      "face_detected_frames": 0,
+      "face_detection_rate": 0.0,
+      "total_face_count": 0,
+      "suppression_pct": 0.0
+    },
+    "with_buffer": {
+      "face_detected_frames": 0,
+      "face_detection_rate": 0.0,
+      "total_face_count": 0,
+      "suppression_pct": 0.0
+    }
+  },
+  {
+    "video": "Robbery048_x264.mp4",
+    "total_frames": 1411,
+    "original": {
+      "face_detected_frames": 20,
+      "face_detection_rate": 1.417,
+      "total_face_count": 20
+    },
+    "without_buffer": {
+      "face_detected_frames": 67,
+      "face_detection_rate": 4.748,
+      "total_face_count": 67,
+      "suppression_pct": -235.0
+    },
+    "with_buffer": {
+      "face_detected_frames": 68,
+      "face_detection_rate": 4.819,
+      "total_face_count": 68,
+      "suppression_pct": -240.0
+    }
+  },
+  {
+    "video": "Shooting022_x264.mp4",
+    "total_frames": 4558,
+    "original": {
+      "face_detected_frames": 33,
+      "face_detection_rate": 0.724,
+      "total_face_count": 33
+    },
+    "without_buffer": {
+      "face_detected_frames": 30,
+      "face_detection_rate": 0.658,
+      "total_face_count": 30,
+      "suppression_pct": 9.1
+    },
+    "with_buffer": {
+      "face_detected_frames": 28,
+      "face_detection_rate": 0.614,
+      "total_face_count": 28,
+      "suppression_pct": 15.2
+    }
+  },
+  {
+    "video": "Fast.Five.2011__#00-32-56_00-33-26_label_B2-0-0.mp4",
+    "total_frames": 722,
+    "original": {
+      "face_detected_frames": 142,
+      "face_detection_rate": 19.668,
+      "total_face_count": 150
+    },
+    "without_buffer": {
+      "face_detected_frames": 13,
+      "face_detection_rate": 1.801,
+      "total_face_count": 14,
+      "suppression_pct": 90.8
+    },
+    "with_buffer": {
+      "face_detected_frames": 11,
+      "face_detection_rate": 1.524,
+      "total_face_count": 12,
+      "suppression_pct": 92.3
+    }
+  },
+  {
+    "video": "Deadpool.2016__#0-18-58_0-19-20_label_B1-0-0.mp4",
+    "total_frames": 530,
+    "original": {
+      "face_detected_frames": 28,
+      "face_detection_rate": 5.283,
+      "total_face_count": 29
+    },
+    "without_buffer": {
+      "face_detected_frames": 10,
+      "face_detection_rate": 1.887,
+      "total_face_count": 10,
+      "suppression_pct": 64.3
+    },
+    "with_buffer": {
+      "face_detected_frames": 11,
+      "face_detection_rate": 2.075,
+      "total_face_count": 11,
+      "suppression_pct": 60.7
+    }
+  }
+]

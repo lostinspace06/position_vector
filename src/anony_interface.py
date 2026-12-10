@@ -16,6 +16,7 @@ import torchvision.transforms.functional as F
 import utilities as util
 from detector_interface import PerFrameObjectDetector
 from config import config as cfg
+from temporal_buffer import TemporalConsistencyBuffer, MIN_KERNEL
 
 # -----------------------------------------------------------------------------
 # Visualization Parameters for VAD Panel
@@ -207,6 +208,10 @@ class ConventionalImageAnonymizer():
             raise f"Undefined anonymize method: {self.anonymizer}!"
         
         self.load_detector()
+        # Temporal consistency buffer — eliminates mask flicker on missed detections
+        # use_temporal_buffer=False disables it (used for before/after comparison only)
+        self.use_temporal_buffer = kwargs.get("use_temporal_buffer", True)
+        self.temporal_buffer = TemporalConsistencyBuffer(max_missing_frames=3, iou_threshold=0.4)
     
     @classmethod
     def get_anonymizers(cls):
@@ -248,18 +253,67 @@ class ConventionalImageAnonymizer():
             # body-level anonymization
             y, boolean_masks = self.detector.get_detection(x)
 
+            # ── Extract bounding boxes and masks from YOLO output ────────────
+            new_boxes = np.zeros((0, 4), dtype=int)
+            new_masks = None
+            if boolean_masks is not None:
+                new_boxes = _masks_to_boxes_np(boolean_masks[0])
+                new_masks = boolean_masks[0]   # [N, H, W] boolean
+
+            # ── Update temporal buffer; get fallbacks for missed persons ──────
+            fallbacks = self.temporal_buffer.update(new_boxes, new_masks, x.shape, y) if self.use_temporal_buffer else []
+
+            # ── Apply anonymization to confirmed YOLO detections ──────────────
             if boolean_masks is not None:
                 frames_with_masks = [
-                    apply_anony_mask(frame, 
-                                    masker_func=self.anonymizer["method"], 
-                                    mask=mask, **self.anonymizer["kwargs"], 
+                    apply_anony_mask(frame,
+                                    masker_func=self.anonymizer["method"],
+                                    mask=mask, **self.anonymizer["kwargs"],
                                     **kwargs
                                 )
-                                for frame, mask in zip([y], boolean_masks) 
+                                for frame, mask in zip([y], boolean_masks)
                             ]
                 y_anony = frames_with_masks[0]
             else:
                 y_anony = y
+
+            # ── Apply confidence-weighted blur through shifted masks ───────────
+            for fb in fallbacks:
+                shifted_mask = fb["mask"]       # [H, W] bool — person silhouette
+                confidence   = fb["confidence"] # float in (0, 1]
+
+                if not shifted_mask.any():
+                    continue
+
+                # Scale kernel by confidence — full strength at 1.0, lighter as it decays
+                base_kwargs = dict(self.anonymizer["kwargs"])
+                if "kernelsize" in base_kwargs:
+                    base_k = base_kwargs["kernelsize"][0]
+                    scaled = max(MIN_KERNEL, int(round(base_k * confidence)))
+                    scaled = scaled if scaled % 2 == 1 else scaled + 1  # must be odd
+                    base_kwargs["kernelsize"] = (scaled, scaled)
+                if "sigma" in base_kwargs:
+                    base_s = base_kwargs["sigma"][0]
+                    scaled_s = max(1, int(round(base_s * confidence)))
+                    base_kwargs["sigma"] = (scaled_s, scaled_s)
+
+                # Blur only the tight bounding box crop — no full-frame blur
+                x1, y1, x2, y2 = fb["bbox"]
+                x1 = max(0, x1); y1 = max(0, y1)
+                x2 = min(y_anony.shape[1] - 1, x2)
+                y2 = min(y_anony.shape[0] - 1, y2)
+                if x2 <= x1 or y2 <= y1:
+                    continue
+
+                crop         = y_anony[y1:y2, x1:x2].copy()
+                blurred_crop = self.anonymizer["method"](crop, **base_kwargs, **kwargs)
+
+                # Paste only through the person-shaped mask within the crop
+                mask_crop   = shifted_mask[y1:y2, x1:x2]
+                mask_3ch    = np.repeat(mask_crop[:, :, np.newaxis], 3, axis=2)
+                crop_result = y_anony[y1:y2, x1:x2].copy()
+                crop_result[mask_3ch] = blurred_crop[mask_3ch]
+                y_anony[y1:y2, x1:x2] = crop_result
             
         return y_anony
     
@@ -586,6 +640,7 @@ class ANInference():
                                 kwargs_detector_method={**self.anony_method_kwargs['kwargs_detector_method'], **kwargs_detector_method},
                                 target_resolution=None,
                                 isreset_cache=False,
+                                use_temporal_buffer=kwargs.get("use_temporal_buffer", True),
                                 )
 
     def inference(self, frames: np.ndarray) -> tuple[bool, np.ndarray | None]:

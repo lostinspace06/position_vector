@@ -1,0 +1,87 @@
+[
+  {
+    "video": "Burglary033_x264.mp4",
+    "total_frames": 1260,
+    "fps": 30,
+    "frames_with_person": 363,
+    "original": {
+      "flicker_events": 3,
+      "exposed_frames": 8,
+      "flicker_rate_pct": 2.156
+    },
+    "with_buffer": {
+      "flicker_events": 0,
+      "exposed_frames": 0,
+      "flicker_rate_pct": 0.0
+    },
+    "reduction_pct": 100.0
+  },
+  {
+    "video": "Robbery048_x264.mp4",
+    "total_frames": 1411,
+    "fps": 30,
+    "frames_with_person": 1358,
+    "original": {
+      "flicker_events": 5,
+      "exposed_frames": 14,
+      "flicker_rate_pct": 1.02
+    },
+    "with_buffer": {
+      "flicker_events": 1,
+      "exposed_frames": 1,
+      "flicker_rate_pct": 0.073
+    },
+    "reduction_pct": 92.9
+  },
+  {
+    "video": "Shooting022_x264.mp4",
+    "total_frames": 4558,
+    "fps": 30,
+    "frames_with_person": 4126,
+    "original": {
+      "flicker_events": 17,
+      "exposed_frames": 42,
+      "flicker_rate_pct": 1.008
+    },
+    "with_buffer": {
+      "flicker_events": 1,
+      "exposed_frames": 3,
+      "flicker_rate_pct": 0.072
+    },
+    "reduction_pct": 92.9
+  },
+  {
+    "video": "Fast.Five.2011__#00-32-56_00-33-26_label_B2-0-0.mp4",
+    "total_frames": 722,
+    "fps": 24,
+    "frames_with_person": 672,
+    "original": {
+      "flicker_events": 17,
+      "exposed_frames": 28,
+      "flicker_rate_pct": 4.0
+    },
+    "with_buffer": {
+      "flicker_events": 1,
+      "exposed_frames": 5,
+      "flicker_rate_pct": 0.714
+    },
+    "reduction_pct": 82.1
+  },
+  {
+    "video": "Deadpool.2016__#0-18-58_0-19-20_label_B1-0-0.mp4",
+    "total_frames": 530,
+    "fps": 24,
+    "frames_with_person": 520,
+    "original": {
+      "flicker_events": 3,
+      "exposed_frames": 10,
+      "flicker_rate_pct": 1.887
+    },
+    "with_buffer": {
+      "flicker_events": 0,
+      "exposed_frames": 0,
+      "flicker_rate_pct": 0.0
+    },
+    "reduction_pct": 100.0
+  }
+]

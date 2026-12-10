@@ -1,0 +1,157 @@
+[
+  {
+    "video": "Burglary033_x264.mp4",
+    "fps": 30,
+    "frames": 1260,
+    "results": {
+      "Original LA3D": {
+        "exposed_frames": 4,
+        "flicker_events": 2,
+        "flicker_rate_pct": 1.09,
+        "reduction_pct": 0.0,
+        "mean_ms_frame": 36.002
+      },
+      "DeepSORT": {
+        "exposed_frames": 2,
+        "flicker_events": 1,
+        "flicker_rate_pct": 0.545,
+        "reduction_pct": 50.0,
+        "mean_ms_frame": 31.677
+      },
+      "Our Buffer": {
+        "exposed_frames": 1,
+        "flicker_events": 1,
+        "flicker_rate_pct": 0.272,
+        "reduction_pct": 75.0,
+        "mean_ms_frame": 29.119
+      },
+      "__original__": {
+        "exposed_frames": 4
+      }
+    }
+  },
+  {
+    "video": "Robbery048_x264.mp4",
+    "fps": 30,
+    "frames": 1411,
+    "results": {
+      "Original LA3D": {
+        "exposed_frames": 14,
+        "flicker_events": 5,
+        "flicker_rate_pct": 1.02,
+        "reduction_pct": 0.0,
+        "mean_ms_frame": 30.836
+      },
+      "DeepSORT": {
+        "exposed_frames": 4,
+        "flicker_events": 4,
+        "flicker_rate_pct": 0.292,
+        "reduction_pct": 71.4,
+        "mean_ms_frame": 48.67
+      },
+      "Our Buffer": {
+        "exposed_frames": 3,
+        "flicker_events": 1,
+        "flicker_rate_pct": 0.219,
+        "reduction_pct": 78.6,
+        "mean_ms_frame": 33.625
+      },
+      "__original__": {
+        "exposed_frames": 14
+      }
+    }
+  },
+  {
+    "video": "Shooting022_x264.mp4",
+    "fps": 30,
+    "frames": 4558,
+    "results": {
+      "Original LA3D": {
+        "exposed_frames": 24,
+        "flicker_events": 13,
+        "flicker_rate_pct": 0.578,
+        "reduction_pct": 0.0,
+        "mean_ms_frame": 35.715
+      },
+      "DeepSORT": {
+        "exposed_frames": 9,
+        "flicker_events": 4,
+        "flicker_rate_pct": 0.217,
+        "reduction_pct": 62.5,
+        "mean_ms_frame": 92.113
+      },
+      "Our Buffer": {
+        "exposed_frames": 8,
+        "flicker_events": 6,
+        "flicker_rate_pct": 0.193,
+        "reduction_pct": 66.7,
+        "mean_ms_frame": 39.322
+      },
+      "__original__": {
+        "exposed_frames": 24
+      }
+    }
+  },
+  {
+    "video": "Fast.Five.2011__#00-32-56_00-33-26_label_B2-0-0.mp4",
+    "fps": 24,
+    "frames": 722,
+    "results": {
+      "Original LA3D": {
+        "exposed_frames": 20,
+        "flicker_events": 15,
+        "flicker_rate_pct": 2.89,
+        "reduction_pct": 0.0,
+        "mean_ms_frame": 37.957
+      },
+      "DeepSORT": {
+        "exposed_frames": 0,
+        "flicker_events": 0,
+        "flicker_rate_pct": 0.0,
+        "reduction_pct": 100.0,
+        "mean_ms_frame": 54.687
+      },
+      "Our Buffer": {
+        "exposed_frames": 2,
+        "flicker_events": 2,
+        "flicker_rate_pct": 0.289,
+        "reduction_pct": 90.0,
+        "mean_ms_frame": 38.772
+      },
+      "__original__": {
+        "exposed_frames": 20
+      }
+    }
+  },
+  {
+    "video": "Deadpool.2016__#0-18-58_0-19-20_label_B1-0-0.mp4",
+    "fps": 24,
+    "frames": 530,
+    "results": {
+      "Original LA3D": {
+        "exposed_frames": 1,
+        "flicker_events": 1,
+        "flicker_rate_pct": 0.192,
+        "reduction_pct": 0.0,
+        "mean_ms_frame": 38.007
+      },
+      "DeepSORT": {
+        "exposed_frames": 0,
+        "flicker_events": 0,
+        "flicker_rate_pct": 0.0,
+        "reduction_pct": 100.0,
+        "mean_ms_frame": 57.788
+      },
+      "Our Buffer": {
+        "exposed_frames": 4,
+        "flicker_events": 2,
+        "flicker_rate_pct": 0.768,
+        "reduction_pct": -300.0,
+        "mean_ms_frame": 39.447
+      },
+      "__original__": {
+        "exposed_frames": 1
+      }
+    }
+  }
+]

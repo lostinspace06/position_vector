@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA3D — Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink:   #0a0a0f;
+            --paper: #f5f4f0;
+            --dim:   #9b9890;
+            --red:   #e63946;
+            --green: #22c55e;
+            --warn:  #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--ink);
+            color: var(--paper);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── TOP ── */
+        .topbar {
+            padding: 20px 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span { color: var(--red); }
+
+        .back {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--dim);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back:hover { color: var(--paper); }
+
+        /* ── ALERT HEADER ── */
+        .result-header {
+            padding: 60px 48px 48px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: end;
+            gap: 40px;
+        }
+
+        .result-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 12px;
+        }
+
+        .result-status {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(32px, 4vw, 52px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .result-status.anomaly { color: var(--red); }
+        .result-status.normal  { color: var(--green); }
+
+        .result-desc {
+            font-size: 14px;
+            color: var(--dim);
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .score-hero {
+            text-align: right;
+        }
+
+        .score-hero-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 72px;
+            font-weight: 800;
+            letter-spacing: -4px;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .score-hero-num.anomaly { color: var(--red); }
+        .score-hero-num.normal  { color: var(--green); }
+
+        .score-hero-label {
+            font-size: 11px;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* ── METRICS ROW ── */
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: rgba(255,255,255,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .metric {
+            background: var(--ink);
+            padding: 28px 40px;
+        }
+
+        .metric-val {
+            font-family: 'Syne', sans-serif;
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .metric-val.red   { color: var(--red); }
+        .metric-val.green { color: var(--green); }
+        .metric-val.warn  { color: var(--warn); }
+        .metric-val.dim   { color: rgba(255,255,255,0.4); }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        /* ── CONTENT ── */
+        .content {
+            padding: 48px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            background: rgba(255,255,255,0.04);
+        }
+
+        .content-panel {
+            background: var(--ink);
+            padding: 32px;
+        }
+
+        .panel-eyebrow {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--dim);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-eyebrow::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.06);
+        }
+
+        video {
+            width: 100%;
+            border-radius: 2px;
+            display: block;
+            background: #000;
+        }
+
+        .chart-img {
+            width: 100%;
+            border-radius: 2px;
+            display: block;
+        }
+
+        /* ── TAGS ── */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .tag {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--dim);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 5px 12px;
+            border-radius: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        .tag strong {
+            color: var(--paper);
+            font-weight: 600;
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            padding: 24px 48px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-left {
+            font-size: 12px;
+            color: var(--dim);
+        }
+
+        .footer-right {
+            font-size: 12px;
+            color: rgba(255,255,255,0.15);
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="logo">LA<span>3</span>D</div>
+    <a href="/" class="back">← New analysis</a>
+</div>
+
+<div class="result-header">
+    <div>
+        <div class="result-label">Analysis complete</div>
+        <div class="result-status {% if result.anomaly %}anomaly{% else %}normal{% endif %}">
+            {% if result.anomaly %}Anomaly Detected{% else %}Scene Normal{% endif %}
+        </div>
+        <div class="result-desc">
+            {% if result.anomaly %}
+            Peak anomaly score of {{ result.max_score }} exceeded the 0.5 threshold.
+            {{ result.alert_pct }}% of video frames were flagged by the MGFN model.
+            {% else %}
+            All frames scored below the 0.5 anomaly threshold.
+            Peak score was {{ result.max_score }} — consistent with normal activity.
+            {% endif %}
+        </div>
+    </div>
+    <div class="score-hero">
+        <div class="score-hero-num {% if result.anomaly %}anomaly{% else %}normal{% endif %}">
+            {{ result.max_score }}
+        </div>
+        <div class="score-hero-label">Peak Score</div>
+    </div>
+</div>
+
+<div class="metrics-row">
+    <div class="metric">
+        <div class="metric-val dim">{{ result.n_frames }}</div>
+        <div class="metric-label">Total Frames</div>
+    </div>
+    <div class="metric">
+        <div class="metric-val {% if result.anomaly %}red{% else %}green{% endif %}">{{ result.max_score }}</div>
+        <div class="metric-label">Peak Score</div>
+    </div>
+    <div class="metric">
+        <div class="metric-val warn">{{ result.mean_score }}</div>
+        <div class="metric-label">Mean Score</div>
+    </div>
+    <div class="metric">
+        <div class="metric-val {% if result.alert_pct > 0 %}red{% else %}green{% endif %}">{{ result.alert_pct }}%</div>
+        <div class="metric-label">Frames Flagged</div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="content-panel">
+        <div class="panel-eyebrow">Anonymized Output</div>
+        <video controls>
+            <source src="{{ url_for('serve_result', job_id=result.job_id, filename=result.video_file) }}" type="video/mp4">
+        </video>
+        <div class="tags">
+            <div class="tag">Method <strong>Adaptive Blur</strong></div>
+            <div class="tag">Temporal Buffer <strong>ON</strong></div>
+            <div class="tag">{{ result.fps }} FPS</div>
+            <div class="tag">{{ result.dataset.upper() }} Model</div>
+        </div>
+    </div>
+
+    <div class="content-panel">
+        <div class="panel-eyebrow">Anomaly Score Timeline</div>
+        <img class="chart-img"
+             src="{{ url_for('serve_result', job_id=result.job_id, filename=result.chart_file) }}"
+             alt="Score chart">
+        <div class="tags">
+            <div class="tag">Blue — <strong>score per frame</strong></div>
+            <div class="tag">Red dashed — <strong>threshold 0.5</strong></div>
+            <div class="tag">Red fill — <strong>anomaly region</strong></div>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <div class="footer-left">LA3D + Temporal Consistency Buffer · 91.2% flicker reduction · BTech Extension</div>
+    <div class="footer-right">MGFN Anomaly Detection · Adaptive Gaussian Blur</div>
+</div>
+
+</body>
+</html>
