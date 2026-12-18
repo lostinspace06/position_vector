@@ -553,4 +553,80 @@ results/temporal_buffer/
     timing_comparison.png
     vad_score_summary.png
     vad_score_comparison_*.png (5 files)
+
+results/score_privacy/
+  score_privacy_results.json        — inference channel analysis results
+  score_privacy_chart.png           — scatter plots per video
 ```
+
+---
+
+## 5.6 VAD Score Inference Channel Analysis (New Finding)
+
+### Motivation
+
+Every prior work treats the anomaly score as the desired output — the thing you want. Nobody has asked whether the score sequence itself is a privacy signal that leaks information about the people being protected. Even with faces blurred, an attacker observing only the score stream might be able to infer occupancy patterns over time.
+
+### Method
+
+We correlate per-frame person counts (from YOLO detection, stored in `flicker_results_full.json`) with per-frame VAD scores (from `vad_comparison.json`) using linear regression. We measure R² and Pearson correlation to quantify how well the score sequence predicts occupancy.
+
+```
+person_count_per_frame → Linear Regression → vad_score_per_frame
+R² measures: what fraction of score variance is explained by occupancy alone
+```
+
+### Results
+
+| Video | R² | Pearson r | p-value | Interpretation |
+|---|---|---|---|---|
+| Burglary033 | 0.1803 | +0.4246 | <0.001 | Moderate leakage |
+| Robbery048 | 0.3156 | -0.5617 | <0.001 | Moderate leakage |
+| Shooting022 | **0.5107** | **-0.7146** | <0.001 | **Strong leakage** |
+| Fast.Five | 0.0128 | +0.1132 | 0.002 | No leakage |
+| Deadpool | 0.1208 | -0.3476 | <0.001 | Weak leakage |
+| **Mean** | **0.2280** | **0.4323** | | **RISK** |
+
+### Key Findings
+
+**1. Shooting022 R²=0.51** — Over half the variance in the anomaly score is explained by person count alone. An attacker watching only the score stream can infer occupancy with significant accuracy on surveillance footage.
+
+**2. Negative correlations** — Robbery048, Shooting022, and Deadpool show negative r values. The score goes DOWN when more people are present. This is consistent with MGFN's training: crowds are "normal," isolated individuals with anomalous motion score higher. An attacker could use this to infer when someone is ALONE in the scene — potentially the most privacy-sensitive information.
+
+**3. Fast.Five shows no leakage** (R²=0.01) — Action footage with continuous high motion throughout. The score stays consistently high regardless of occupancy, breaking the correlation.
+
+**4. Mean R²=0.23** — Across all videos, 23% of score variance is explained by occupancy. This is statistically significant (all p-values < 0.01) and constitutes a measurable inference channel.
+
+### Inference
+
+> "We demonstrate that MGFN anomaly scores exhibit statistically significant correlation with per-frame occupancy (mean R²=0.23, mean |Pearson r|=0.43). On surveillance footage, Shooting022 shows R²=0.51 — over half the score variance is explained by person count alone. This constitutes an inference channel: an attacker observing only the score stream can partially reconstruct occupancy patterns without accessing the anonymized video. The negative correlations further reveal that the score encodes isolation events (single person in scene), which may be more privacy-sensitive than crowd size. This finding motivates future work on score-level privacy guarantees for VAD pipelines."
+
+### Paper framing
+
+This is a secondary contribution — a novel privacy finding discovered through empirical analysis. It does not require any change to the pipeline. It demonstrates that privacy in VAD systems extends beyond the video frames themselves to the score outputs. Frame it as:
+
+> "Beyond frame-level anonymization, our analysis reveals a previously unexamined privacy dimension: the anomaly score sequence itself constitutes an inference channel for occupancy information."
+
+### Figure
+
+`results/score_privacy/score_privacy_chart.png` — scatter plots of person count vs VAD score per video with regression lines. R² values shown in legend.
+
+---
+
+## Updated Key Numbers Table
+
+| Claim | Number | Source |
+|---|---|---|
+| Original flicker rate | 0.74% | measure_flicker.py |
+| Original exposed frames | 63 | tracker_results.json |
+| Our reduction | 71.4% | tracker_results.json |
+| Our overhead | +0.4ms (+1.1%) | tracker_results.json |
+| DeepSORT reduction | 76.2% | tracker_results.json |
+| DeepSORT overhead | +21.3ms (+59.7%) | tracker_results.json |
+| Overhead advantage | 53× | computed |
+| VAD mean delta | -0.0025 | vad_comparison.json |
+| VAD max delta | 0.013 | vad_comparison.json |
+| Face suppression | 47.1% | face_leakage_results.json |
+| Score inference mean R² | 0.23 | score_privacy_results.json |
+| Score inference max R² | 0.51 (Shooting022) | score_privacy_results.json |
+| Total test frames | 8,481 | measure_flicker.py |

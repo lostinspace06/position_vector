@@ -1,0 +1,62 @@
+[
+  {
+    "video": "Burglary033_x264.mp4",
+    "total_frames": 1260,
+    "r2_score": 0.1803,
+    "pearson_r": 0.4246,
+    "pearson_pval": 0.0,
+    "regression_coef": 0.016718,
+    "regression_intercept": 0.198244,
+    "mean_person_count": 0.298,
+    "mean_vad_score": 0.2032,
+    "interpretation": "Moderate leakage \u2014 score partially reveals occupancy"
+  },
+  {
+    "video": "Robbery048_x264.mp4",
+    "total_frames": 1411,
+    "r2_score": 0.3156,
+    "pearson_r": -0.5617,
+    "pearson_pval": 0.0,
+    "regression_coef": -0.012625,
+    "regression_intercept": 0.221903,
+    "mean_person_count": 1.634,
+    "mean_vad_score": 0.2013,
+    "interpretation": "Moderate leakage \u2014 score partially reveals occupancy"
+  },
+  {
+    "video": "Shooting022_x264.mp4",
+    "total_frames": 4558,
+    "r2_score": 0.5107,
+    "pearson_r": -0.7146,
+    "pearson_pval": 0.0,
+    "regression_coef": -0.025681,
+    "regression_intercept": 0.420349,
+    "mean_person_count": 4.227,
+    "mean_vad_score": 0.3118,
+    "interpretation": "Strong leakage \u2014 score significantly reveals occupancy"
+  },
+  {
+    "video": "Fast.Five.2011__#00-32-56_00-33-26_label_B2-0-0.mp4",
+    "total_frames": 722,
+    "r2_score": 0.0128,
+    "pearson_r": 0.1132,
+    "pearson_pval": 0.002307,
+    "regression_coef": 0.002194,
+    "regression_intercept": 0.268443,
+    "mean_person_count": 2.007,
+    "mean_vad_score": 0.2728,
+    "interpretation": "No leakage \u2014 score does not predict occupancy"
+  },
+  {
+    "video": "Deadpool.2016__#0-18-58_0-19-20_label_B1-0-0.mp4",
+    "total_frames": 530,
+    "r2_score": 0.1208,
+    "pearson_r": -0.3476,
+    "pearson_pval": 0.0,
+    "regression_coef": -0.004013,
+    "regression_intercept": 0.344363,
+    "mean_person_count": 3.566,
+    "mean_vad_score": 0.3301,
+    "interpretation": "Weak leakage \u2014 slight correlation, low risk"
+  }
+]
