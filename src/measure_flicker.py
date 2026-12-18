@@ -194,7 +194,8 @@ def analyze(log: dict) -> dict:
         "total_exposed_frames":   total_flicker_frames,
         "flicker_rate_pct":       flicker_rate_pct,
         "avg_frame_time_ms":      round(float(np.mean(times)), 3),
-        "detection_sequence":     seq,   # keep for plots later
+        "detection_sequence":     seq,
+        "person_counts":          log["person_counts"],   # per-frame person count for analysis
     }
 
 
