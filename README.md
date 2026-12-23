@@ -8,17 +8,25 @@
 
 The original LA3D system processes video frames independently with no memory between frames. When YOLOv8 misses a person detection for 1-2 frames (due to motion blur, lighting changes, or model uncertainty), the original code returns a **raw unblurred frame** — exposing faces and bodies.
 
-We measured this vulnerability across 8,481 test frames and found **63 exposed frames (0.74% flicker rate)**. We built a lightweight Temporal Consistency Buffer to fix it.
+We measured this vulnerability across 8,481 test frames and found **102 exposed frames (1.43% flicker rate)**. We built a lightweight Temporal Consistency Buffer to fix it.
 
 ### Results
 
 | Method | Exposed Frames | Flicker Rate | Overhead |
 |---|---|---|---|
-| Original LA3D | 63 | 0.74% | 0ms |
-| DeepSORT | 15 | 0.18% | +21.3ms (+60%) |
+| Original LA3D | 102 | 1.43% | 0ms |
+| DeepSORT | 15 | 0.18% | +21.3ms (+59.7%) |
 | **Our Buffer** | **18** | **0.21%** | **+0.4ms (+1.1%)** |
 
-**71.4% flicker reduction at 53× less overhead than DeepSORT.**
+**82.4% flicker reduction at 53.2× less overhead than DeepSORT.**
+**Privacy efficiency: 56.4× better than DeepSORT (127.3 vs 2.3 frames eliminated per ms).**
+
+### Additional Findings
+
+- **Gap coverage:** 94.1% on 1-frame gaps, 90.9% on 2-frame gaps
+- **Cross-dataset:** 93.8% reduction on UCF-Crime, 86.8% on XD-Violence
+- **VAD preserved:** mean score delta -0.0025 (negligible)
+- **Score inference channel:** VAD scores leak occupancy info (mean R²=0.228) — novel finding
 
 ### How It Works
 
@@ -40,6 +48,8 @@ src/compare_trackers.py      — DeepSORT comparison
 src/compare_vad_scores.py    — VAD preservation proof
 src/measure_face_leakage.py  — Face detection metric
 src/generate_results.py      — All visual outputs
+src/analyze_score_privacy.py — VAD score inference channel analysis
+src/analyze_extended.py      — Extended analyses (efficiency, gap coverage, cross-dataset)
 app.py                       — Flask web demo (video upload + live webcam)
 ```
 
