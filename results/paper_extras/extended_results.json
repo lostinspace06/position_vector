@@ -1,0 +1,51 @@
+{
+  "analysis_1_efficiency": {
+    "our_efficiency_frames_per_ms": 127.26,
+    "ds_efficiency_frames_per_ms": 2.26,
+    "efficiency_ratio": 56.4,
+    "our_overhead_ms": 0.35,
+    "ds_overhead_ms": 21.28,
+    "our_frames_eliminated": 45,
+    "ds_frames_eliminated": 48
+  },
+  "analysis_2_gap_coverage": {
+    "gap_events": {
+      "1": 17,
+      "2": 11,
+      "3": 8,
+      "4": 6,
+      "5": 3
+    },
+    "gap_coverage": {
+      "1": 16,
+      "2": 10,
+      "3": 6,
+      "4": 0,
+      "5": 0
+    },
+    "gap_success_pct": {
+      "1": 94.1,
+      "2": 90.9,
+      "3": 75.0,
+      "4": 0.0,
+      "5": 0.0
+    },
+    "pct_1_2_frame_gaps": 62.2
+  },
+  "analysis_3_cross_dataset": {
+    "ucf": {
+      "flicker_reduction_pct": 93.8,
+      "overhead_ms": -0.2,
+      "score_r2": 0.336,
+      "score_pearson_r": 0.567
+    },
+    "xd": {
+      "flicker_reduction_pct": 86.8,
+      "overhead_ms": 1.1,
+      "score_r2": 0.067,
+      "score_pearson_r": 0.23
+    },
+    "reduction_gap_pct": 7.0,
+    "min_reduction_pct": 86.8
+  }
+}
