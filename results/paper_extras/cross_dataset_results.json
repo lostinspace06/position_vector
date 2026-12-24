@@ -1,0 +1,35 @@
+{
+  "UCF-Crime": {
+    "orig_flicker_rate": 1.083,
+    "buffer_flicker_rate": 0.068,
+    "flicker_reduction": 93.8,
+    "orig_exposed": 64,
+    "buf_exposed": 4,
+    "total_frames": 7229,
+    "mean_overhead_ms": -0.162,
+    "overhead_pct": -0.47,
+    "face_suppression_pct": -153.8,
+    "orig_face_rate": 0.714,
+    "buf_face_rate": 1.811,
+    "vad_mean_delta": 0.00167,
+    "vad_max_delta": 0.0034,
+    "sidechannel_pearson_r": 0.3837
+  },
+  "XD-Violence": {
+    "orig_flicker_rate": 3.089,
+    "buffer_flicker_rate": 0.418,
+    "flicker_reduction": 86.8,
+    "orig_exposed": 38,
+    "buf_exposed": 5,
+    "total_frames": 1252,
+    "mean_overhead_ms": 1.128,
+    "overhead_pct": 2.97,
+    "face_suppression_pct": 85.6,
+    "orig_face_rate": 12.476,
+    "buf_face_rate": 1.8,
+    "vad_mean_delta": 0.00707,
+    "vad_max_delta": 0.01273,
+    "sidechannel_pearson_r": 0.2404
+  },
+  "consistency_score": "2/9"
+}

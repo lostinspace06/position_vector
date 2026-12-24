@@ -1,0 +1,41 @@
+{
+  "gap_distribution": {
+    "1": 17,
+    "2": 11,
+    "3": 8,
+    "4": 6,
+    "5": 3
+  },
+  "original_exposed": {
+    "1": 17,
+    "2": 22,
+    "3": 24,
+    "4": 24,
+    "5": 15
+  },
+  "estimated_covered": {
+    "1": 17.0,
+    "2": 21.0,
+    "3": 21.3,
+    "4": 21.3,
+    "5": 12.3
+  },
+  "estimated_remaining": {
+    "1": 0.0,
+    "2": 1.0,
+    "3": 2.7,
+    "4": 2.7,
+    "5": 2.7
+  },
+  "success_rate_pct": {
+    "1": 100.0,
+    "2": 95.5,
+    "3": 88.8,
+    "4": 88.8,
+    "5": 82.0
+  },
+  "total_original_events": 45,
+  "total_original_exposed": 102,
+  "total_buffer_exposed": 9,
+  "overall_reduction_pct": 91.2
+}
