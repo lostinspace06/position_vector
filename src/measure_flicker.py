@@ -194,8 +194,8 @@ def analyze(log: dict) -> dict:
         "total_exposed_frames":   total_flicker_frames,
         "flicker_rate_pct":       flicker_rate_pct,
         "avg_frame_time_ms":      round(float(np.mean(times)), 3),
-        "detection_sequence":     seq,
-        "person_counts":          log["person_counts"],   # per-frame person count for analysis
+        "detection_sequence":     seq,         # keep for plots later
+        "person_counts":          log["person_counts"],  # NEW: integer count per frame
     }
 
 
@@ -300,6 +300,7 @@ def main():
         # Save incrementally
         with open(OUTPUT_JSON, "w") as f:
             # Don't save detection_sequence to keep file readable — save separately
+            # Keep person_counts for side-channel analysis
             saveable = [{k: v for k, v in r.items() if k != "detection_sequence"} for r in all_results]
             json.dump(saveable, f, indent=2)
 
